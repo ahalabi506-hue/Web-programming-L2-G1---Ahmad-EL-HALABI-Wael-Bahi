@@ -1,7 +1,9 @@
 import { a, action, after, api, area, back, badge, btn, el, field, folded, heading, panel, select, textBox } from './ui.js';
 import { playButton } from './library.js';
 
-function routeMap(scenes) {
+import { diagram } from './map.js';
+
+function routeMap(scenes, startId) {
   const list = el('ol', { class: 'map-list' });
   const names = new Map(scenes.map(s => [s.id, s.title]));
   for (const scene of scenes) {
@@ -9,7 +11,7 @@ function routeMap(scenes) {
       el('ul', {}, scene.outgoing.map(c => el('li', {}, c.label, el('span', { class: 'target' }, ' → ' + names.get(c.toSceneId))))) :
       el('p', { class: 'muted' }, scene.isEnding ? 'Ending' : 'No outgoing choices')));
   }
-  return folded('View route map', list);
+  return folded('View route map', diagram(scenes, startId), el('p', { class: 'muted' }, 'A filled dot marks the start. Double rings mark endings.'), list);
 }
 
 export async function storyEditor(storyId) {
@@ -38,7 +40,7 @@ export async function storyEditor(storyId) {
   return el('div', {}, heading(story.title, back('Story library', '/library')),
     el('div', { class: 'edit-layout' },
       el('div', {}, panel('Scenes', story.scenes.length ? sceneList : el('p', {}, 'Add the opening scene to begin.'), add),
-        story.scenes.length ? routeMap(story.scenes) : null),
+        story.scenes.length ? routeMap(story.scenes, story.startSceneId) : null),
       el('div', {}, panel('Publication', badge(story.published), el('p', {}, story.published ? 'Readers can play this edition. Editing returns it to draft.' : 'Set a start scene and connect every scene before publishing.'), story.published ? playButton(story.id) : publish),
         panel('Story details', save), folded('Delete this story', remove))));
 }
