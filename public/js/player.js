@@ -9,7 +9,9 @@ export async function player(playId) {
   const choiceMenu = el('div', { class: 'choices' });
   const chosen = el('input', { type: 'hidden', name: 'choiceId' });
   for (const c of scene.outgoing) {
-    choiceMenu.append(btn(c.label, 'choice', { onclick: () => { chosen.value = c.id; } }));
+    const option = btn(c.label, 'choice', { onclick: () => { chosen.value = c.id; } });
+    option.append(el('span', { 'aria-hidden': 'true' }, '→'));
+    choiceMenu.append(option);
   }
   const move = action([chosen, choiceMenu], async (data, here) => {
     await api(route + '/choices', 'POST', { choiceId: Number(data.choiceId) });

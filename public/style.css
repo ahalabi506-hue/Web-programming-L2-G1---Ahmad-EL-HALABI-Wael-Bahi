@@ -32,7 +32,7 @@ p{margin:.8rem 0}.heading{margin-bottom:28px}.heading .back{display:inline-block
 .secondary{color:var(--ink);background:transparent;border-color:#96a399}.secondary:hover{background:#e8e9de}
 .danger{background:transparent;color:#9a301c;border-color:#bb7763}
 fieldset{border:0;padding:0;margin:0;min-width:0}fieldset:disabled{opacity:.55}
-.field{display:grid;gap:5px;margin-bottom:15px;min-width:0}.field>span,.eyebrow,.results,.meta,.scene-list small{font-size:.75rem;font-weight:700;letter-spacing:.065em}
+.field{display:grid;gap:5px;margin-bottom:15px;min-width:0}.field>label,.field>span,.eyebrow,.results,.meta,.scene-list small{font-size:.75rem;font-weight:700;letter-spacing:.065em}
 input:not([type=checkbox]),select,textarea{width:100%;min-width:0;border:1px solid #9fa99e;border-radius:4px;padding:.56rem .7rem;color:var(--ink);background:var(--surface)}
 textarea{resize:vertical;line-height:1.5}
 .check{display:flex;align-items:center;gap:8px;margin:0 0 18px;font-size:.95rem}
@@ -57,7 +57,7 @@ textarea{resize:vertical;line-height:1.5}
 .map-list ul{padding-left:18px}.target{color:var(--deep)}.back{color:var(--quiet)}
 .reader{max-width:720px;margin:auto}.reader-top{border-top:2px solid var(--deep);margin:27px 0 20px;padding-top:16px}.eyebrow{color:var(--accent);text-transform:uppercase}
 .prose{font:1.25rem/1.68 var(--serif);margin-bottom:28px;white-space:pre-line}
-.choices{display:grid;gap:10px}.choice{width:100%;justify-content:space-between;text-align:left;background:var(--surface);border-color:#a6b0a4;padding:14px 17px}.choice::after{content:"→";color:var(--accent)}.choice:hover{background:#e8ebdf}
+.choices{display:grid;gap:10px}.choice{width:100%;justify-content:space-between;text-align:left;background:var(--surface);border-color:#a6b0a4;padding:14px 17px}.choice>span{color:var(--accent)}.choice:hover{background:#e8ebdf}
 .ending{border-top:1px solid var(--line);padding-top:20px}
 .feedback:empty,#status:empty{display:none}.feedback{margin-top:10px}.error{border-left:4px solid var(--accent);padding:10px 14px;background:#faeae1;color:#762d1b;margin-bottom:10px}.error p,.error ul{margin:.3rem 0}.error ul{padding-left:22px}
 #status{position:fixed;bottom:15px;right:15px;max-width:85vw;background:var(--deep);color:#fff;padding:7px 12px;border-radius:4px;font-size:.84rem;pointer-events:none}

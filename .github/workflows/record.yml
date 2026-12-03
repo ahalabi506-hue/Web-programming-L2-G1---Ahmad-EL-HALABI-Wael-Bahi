@@ -24,6 +24,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Install video encoder if needed
         run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Rehearse all four screens and the HTTP refusal
+        run: node demo/record.mjs --check
       - run: npm run demo:record
       - uses: actions/upload-artifact@v4
         with:

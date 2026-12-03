@@ -13,7 +13,11 @@ export function el(tag, attrs = {}, ...children) {
 
 export const a = (text, route, className = '') => el('a', { href: '#' + route, class: className }, text);
 export const btn = (label, className = 'primary', attrs = {}) => el('button', { type: 'submit', class: className, ...attrs }, label);
-export const field = (label, input) => el('label', { class: 'field' }, el('span', {}, label), input);
+let fieldNumber = 0;
+export function field(label, input) {
+  input.id = 'field-' + ++fieldNumber;
+  return el('div', { class: 'field' }, el('label', { for: input.id }, label), input);
+}
 export const heading = (title, crumb) => el('div', { class: 'heading' }, crumb, el('h1', { tabindex: '-1' }, title));
 export const badge = value => el('span', { class: 'badge ' + (value ? 'live' : '') }, value ? 'Published' : 'Draft');
 export const textBox = (name, value = '', required = false, max = 120) => el('input', { name, value, required, maxlength: max });

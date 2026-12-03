@@ -12,7 +12,8 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const folder = await mkdtemp(join(tmpdir(), 'switchyard-recording-'));
 const env = { ...process.env, DATABASE_URL: 'file:' + join(folder, 'demo.db'), PORT: '0' };
 const cli = join(root, 'node_modules/prisma/build/index.js');
-let server, browser, context;
+const checkOnly = process.argv.includes('--check');
+let server, browser, context, page;
 try {
   execFileSync(process.execPath, [cli, 'migrate', 'deploy'], { cwd: root, env });
   execFileSync(process.execPath, ['prisma/seed.js'], { cwd: root, env });
@@ -26,14 +27,15 @@ try {
     });
   });
   browser = await chromium.launch();
-  context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, recordVideo: { dir: folder, size: { width: 1440, height: 1000 } } });
-  const page = await context.newPage();
+  context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, recordVideo: checkOnly ? undefined : { dir: folder, size: { width: 1440, height: 1000 } } });
+  page = await context.newPage();
   const pageErrors = [];
   page.on('pageerror', err => pageErrors.push(err.message));
   page.setDefaultTimeout(16000);
   const started = Date.now();
   // Captions are an overlay on the actual browser recording. Requests use the running Express server.
   async function caption(text) {
+    console.log(text);
     await page.evaluate(text => {
       let bar = document.querySelector('#film-caption');
       if (!bar) {
@@ -47,13 +49,15 @@ try {
       bar.textContent = text;
     }, text);
   }
-  async function until(seconds) { await sleep(Math.max(0, started + seconds * 1000 - Date.now())); }
+  async function until(seconds) { if (!checkOnly) await sleep(Math.max(0, started + seconds * 1000 - Date.now())); }
   const button = name => page.getByRole('button', { name, exact: true });
   const link = name => page.getByRole('link', { name, exact: true });
   const input = label => page.getByLabel(label, { exact: true });
   const title = name => page.getByRole('heading', { level: 1, name, exact: true }).waitFor();
   async function type(label, value) {
-    const target = input(label); await target.fill(''); await target.pressSequentially(value, { delay: 32 });
+    const target = input(label);
+    if (checkOnly) return target.fill(value);
+    await target.fill(''); await target.pressSequentially(value, { delay: 32 });
   }
   async function createScene(name, body, ending, time) {
     await type('New scene title', name); await button('Add scene').click(); await title(name);
@@ -144,15 +148,20 @@ try {
   await caption('409 Conflict  ·  Both GETs show scene #' + before.currentSceneId + ' (Ticket window). The rejected choice moved nothing.');
   await until(193);
   assert.deepEqual(pageErrors, []);
-  const video = page.video();
-  await context.close(); context = null;
-  const raw = await video.path();
-  await mkdir(join(root, 'demo'), { recursive:true });
-  const output = join(root, 'demo/switchyard-demo.mp4');
-  execFileSync('ffmpeg', ['-hide_banner','-loglevel','error','-y','-i',raw,'-c:v','libx264','-preset','veryfast','-crf','25','-pix_fmt','yuv420p','-movflags','+faststart',output]);
-  const duration = Number(execFileSync('ffprobe', ['-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',output], { encoding:'utf8' }));
-  assert.ok(duration >= 180 && duration <= 300, 'Required video duration, got ' + duration);
-  console.log('Verified screen recording: ' + output + ' (' + duration.toFixed(1) + ' seconds)');
+  if (!checkOnly) {
+    const video = page.video();
+    await context.close(); context = null;
+    const raw = await video.path();
+    await mkdir(join(root, 'demo'), { recursive:true });
+    const output = join(root, 'demo/switchyard-demo.mp4');
+    execFileSync('ffmpeg', ['-hide_banner','-loglevel','error','-y','-i',raw,'-c:v','libx264','-preset','veryfast','-crf','25','-pix_fmt','yuv420p','-movflags','+faststart',output]);
+    const duration = Number(execFileSync('ffprobe', ['-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',output], { encoding:'utf8' }));
+    assert.ok(duration >= 180 && duration <= 300, 'Required video duration, got ' + duration);
+    console.log('Verified screen recording: ' + output + ' (' + duration.toFixed(1) + ' seconds)');
+  } else console.log('Browser rehearsal passed.');
+} catch (error) {
+  if (page && !page.isClosed()) console.error(await page.locator('body').ariaSnapshot().catch(() => 'Page unavailable'));
+  throw error;
 } finally {
   if (context) await context.close();
   if (browser) await browser.close();
