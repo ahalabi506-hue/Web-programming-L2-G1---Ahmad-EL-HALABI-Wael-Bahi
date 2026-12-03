@@ -1,0 +1,20 @@
+name: Verify Switchyard
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install
+      - run: npm run setup
+      - run: npm test
+      - name: Check that the normal entry point serves the seed and browser
+        run: |
+          npm start > /tmp/switchyard-server.log 2>&1 &
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3000/api/stories | node -e "let s=''; process.stdin.on('data',x=>s+=x).on('end',()=>{if(!JSON.parse(s).items.some(x=>x.title==='The Last Announcement' && x.published))process.exit(1)})"
+          curl -fsS http://127.0.0.1:3000/ | grep -q Switchyard
