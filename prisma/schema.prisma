@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Story {
+  id           Int           @id @default(autoincrement())
+  title        String
+  summary      String        @default("")
+  published    Boolean       @default(false)
+  startSceneId Int?
+  startScene   Scene?        @relation("StartingScene", fields: [startSceneId], references: [id], onDelete: SetNull)
+  scenes       Scene[]       @relation("StoryScenes")
+  plays        Playthrough[]
+}
+
+model Scene {
+  id          Int           @id @default(autoincrement())
+  storyId     Int
+  story       Story         @relation("StoryScenes", fields: [storyId], references: [id], onDelete: Cascade)
+  title       String
+  body        String        @default("")
+  isEnding    Boolean       @default(false)
+  startsFor   Story[]       @relation("StartingScene")
+  outgoing    Choice[]      @relation("ChoiceSource")
+  incoming    Choice[]      @relation("ChoiceTarget")
+  activePlays Playthrough[]
+
+  @@index([storyId])
+}
+
+model Choice {
+  id          Int    @id @default(autoincrement())
+  label       String
+  fromSceneId Int
+  toSceneId   Int
+  fromScene   Scene  @relation("ChoiceSource", fields: [fromSceneId], references: [id], onDelete: Cascade)
+  toScene     Scene  @relation("ChoiceTarget", fields: [toSceneId], references: [id], onDelete: Cascade)
+
+  @@index([fromSceneId])
+  @@index([toSceneId])
+}
+
+model Playthrough {
+  id             Int   @id @default(autoincrement())
+  storyId        Int
+  story          Story @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  currentSceneId Int
+  currentScene   Scene @relation(fields: [currentSceneId], references: [id], onDelete: Cascade)
+
+  @@index([storyId])
+  @@index([currentSceneId])
+}

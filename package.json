@@ -1,0 +1,28 @@
+{
+  "name": "switchyard-fiction",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "^22.12.0 || ^24.0.0" },
+  "scripts": {
+    "setup": "prisma generate && prisma migrate deploy && prisma db seed",
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js",
+    "demo:record": "node demo/record.mjs"
+  },
+  "dependencies": {
+    "@prisma/adapter-better-sqlite3": "7.8.0",
+    "@prisma/client": "7.8.0",
+    "express": "5.1.0"
+  },
+  "devDependencies": {
+    "prisma": "7.8.0",
+    "playwright": "1.56.1"
+  },
+  "allowScripts": {
+    "@prisma/client": true,
+    "@prisma/engines": true,
+    "better-sqlite3": true,
+    "prisma": true
+  }
+}
