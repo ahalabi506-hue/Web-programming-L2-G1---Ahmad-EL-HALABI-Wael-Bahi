@@ -17,6 +17,14 @@ In the demo, *Ticket window* has one door, **Walk to the platform**. *Platform n
 | 3:00–4:00 | Wael | Answer a question about publication. Walk the three-scene example by hand and explain the visited set. |
 | 4:00–5:00 | Both | Leave time for follow-up questions. Each person should state their own understanding in their own words once they can explain the implementation. |
 
+## An opening you can rehearse aloud
+
+**Ahmad, about 45 seconds.** “Switchyard lets one person write a story and another person choose what happens next. In our example, you’re standing at a ticket window. You can walk to the platform, and once you’re there you can board a train. The author writes those scenes separately. Connecting them is the important part. If I write the train ending and forget to link to it, it still shows up in the editor, but a reader could never get there. When I click Publish, the server follows the choices from the opening scene. It tells me the name of the scene I’ve left out so I can fix it.”
+
+**Wael, about 45 seconds.** “When a reader starts, the database creates a playthrough. That’s like a bookmark for this particular reading of the story. Clicking a button sends the ID of the choice. The server looks up where that choice begins and checks it against the bookmark. In the video we try to board the train while we’re still at the ticket window. The choice exists, but it belongs to the platform. The server sends back 409. We read the bookmark again and it still says Ticket window. That second read shows what actually happened in the database.”
+
+Use the remaining opening time for one specific change each of you personally made and how you tested it.
+
 ## Follow one click through the code
 
 1. **Browser.** In `public/js/player.js`, choosing **Walk to the platform** submits the choice ID. The form disables its buttons while the request runs. Open `public/js/ui.js` to see the shared `fetch` function and where it checks `response.ok`.
