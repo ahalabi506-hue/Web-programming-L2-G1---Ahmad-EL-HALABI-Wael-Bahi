@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Switchyard · HTTP inspector</title>
+<link rel="stylesheet" href="/style.css"><style>
+main{max-width:950px}h1{font-size:52px}label{max-width:620px}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;font:17px/1.5 ui-monospace,monospace}.panel{padding:14px 20px;margin:12px 0}.entry{border-left:4px solid #337958}.entry[data-status="409"]{border-color:#b64326}.entry strong{font-family:ui-monospace,monospace}#requests{margin-top:20px}
+</style></head>
+<body><main><p class="eyebrow">Switchyard / demo tools</p><h1>HTTP inspector</h1>
+<p>Read a playthrough, send a choice, then read the same playthrough again.</p>
+<label class="field"><span>Playthrough ID</span><input id="play" type="number" min="1"></label>
+<label class="field"><span>Choice ID</span><input id="choice" type="number" min="1"></label>
+<div class="buttons"><button class="secondary" id="read">GET position</button><button class="primary" id="move">POST choice</button></div>
+<div id="requests" aria-live="polite"></div></main>
+<script type="module">
+const play = document.querySelector('#play');
+const choice = document.querySelector('#choice');
+const requests = document.querySelector('#requests');
+async function send(move) {
+  const path = '/api/plays/' + Number(play.value) + (move ? '/choices' : '');
+  const method = move ? 'POST' : 'GET';
+  const body = { choiceId: Number(choice.value) };
+  const res = await fetch(path, move ? { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const data = await res.json();
+  const entry = document.createElement('article');
+  entry.className = 'entry panel'; entry.dataset.status = res.status;
+  const title = document.createElement('strong');
+  title.textContent = method + ' ' + path + (move ? '   ' + JSON.stringify(body) : '') + '   →   ' + res.status + ' ' + res.statusText;
+  const details = document.createElement('pre');
+  const shown = res.ok && data.currentScene ? { playthroughId: data.id, currentSceneId: data.currentSceneId, sceneTitle: data.currentScene.title } : data;
+  details.textContent = JSON.stringify(shown, null, 2);
+  entry.append(title, details); requests.append(entry);
+}
+for (const [selector, move] of [['#read', false], ['#move', true]]) {
+  document.querySelector(selector).addEventListener('click', () => send(move).catch(error => {
+    const failure = document.createElement('p'); failure.textContent = error.message; requests.append(failure);
+  }));
+}
+</script></body></html>
